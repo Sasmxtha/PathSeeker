@@ -8,20 +8,20 @@ PathSeeker helps you explore nearby attractions, plan trips with real transport 
 
 ---
 
-## ✨ Features
+##  Features
 
-- **🗺️ Interactive Map** — Leaflet + OpenStreetMap with live location
-- **🤖 AI Chat** — Ask about nearby gems, hidden waterfalls, temples & more (powered by Gemini)
-- **✈️ Trip Planner** — AI generates a full itinerary with transport costs, timing, and booking tips
-- **⭐ Saved Places** — Bookmark spots with personal notes
-- **👥 Community Hub** — Join travel groups, share posts, get local tips
-- **📶 Offline Access** — Download trip plans for use without internet
-- **🌤️ Live Weather** — Real-time weather overlay on the map
-- **🔒 Auth System** — Register/login with per-user preferences
+- ** Interactive Map** — Leaflet + OpenStreetMap with live location
+- ** AI Chat** — Ask about nearby gems, hidden waterfalls, temples & more (powered by Gemini)
+- ** Trip Planner** — AI generates a full itinerary with transport costs, timing, and booking tips
+- ** Saved Places** — Bookmark spots with personal notes
+- ** Community Hub** — Join travel groups, share posts, get local tips
+- ** Offline Access** — Download trip plans for use without internet
+- ** Live Weather** — Real-time weather overlay on the map
+- ** Auth System** — Register/login with per-user preferences
 
 ---
 
-## 🚀 Quick Start
+##  Quick Start
 
 ### 1. Clone the repo
 ```bash
@@ -77,7 +77,7 @@ PathSeeker/
 
 ---
 
-## 🔑 Environment Variables
+##  Environment Variables
 
 | Variable | Description |
 |---|---|
@@ -88,7 +88,7 @@ PathSeeker/
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 | Layer | Technology |
 |---|---|
@@ -103,22 +103,30 @@ PathSeeker/
 
 ## 📸 Screenshots
 
-| Map View | Trip Planner | Dashboard |
-|---|---|---|
-| Interactive map with AI chat | AI-generated trip with transport costs | User preferences & saved trips |
+###  Map View
+![Map](assets/map.jpeg)
+
+###  Login Page
+![Login](assets/login.jpeg)
+
+###  Trip Planner
+![Planner](assets/planner.jpeg)
+
+###  Dashboard
+![Dashboard](assets/dashboard.jpeg)
 
 ---
 
-## 🤝 Contributing
+##  Contributing
 
 Pull requests are welcome! For major changes, please open an issue first.
 
 ---
 
-## 📄 License
+##  License
 
 MIT License — feel free to use and modify.
 
 ---
 
-*Built with ❤️ for exploring India*
+*Built with for exploring India*
