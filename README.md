@@ -102,7 +102,7 @@ PathSeeker/
 ---
 
 ## 📸 Screenshots
-
+can view the results in asserts folder
 ###  Map View
 ![Map](assets/map.jpeg)
 
