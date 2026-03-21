@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PathSeeker — Discover India's Hidden Gems</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0e1a;
+            --surface: #111827;
+            --surface2: #1e293b;
+            --surface3: #253349;
+            --border: rgba(255, 255, 255, .07);
+            --ink: #f1f5f9;
+            --ink2: #94a3b8;
+            --ink3: #64748b;
+            --accent: #6366f1;
+            --accent2: #818cf8;
+            --purple: #a78bfa;
+            --green: #10b981;
+            --gold: #fbbf24;
+            --red: #ef4444;
+            --blue: #3b82f6;
+            --r: 14px;
+            --shadow: 0 8px 32px rgba(0, 0, 0, .45);
+            --glass: rgba(255, 255, 255, .04);
+            --glass2: rgba(255, 255, 255, .08);
+            --glass-border: rgba(255, 255, 255, .08);
+            --grad: linear-gradient(135deg, #6366f1, #8b5cf6);
+            --grad2: linear-gradient(135deg, #6366f1 0%, #a78bfa 50%, #c084fc 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow: hidden
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--ink)
+        }
+
+        input,
+        select,
+        textarea,
+        button {
+            font-family: inherit
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, .3);
+            border-radius: 6px
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(99, 102, 241, .5)
+        }
+
+        /* TOPBAR */
+        .topbar {
+            height: 60px;
+            background: rgba(10, 14, 26, .85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 18px;
+            position: relative;
+            z-index: 600;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--glass-border)
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            color: #fff;
+            font-size: 20px;
+            white-space: nowrap;
+            margin-right: 6px;
+            letter-spacing: -.5px
+        }
+
+        .logo b {
+            background: var(--grad2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent
+        }
+
+        .search-wrap {
+            flex: 1;
+            max-width: 380px;
+            position: relative
+        }
+
+        #place-search {
+            width: 100%;
+            padding: 9px 38px 9px 16px;
+            border-radius: 12px;
+            border: 1.5px solid var(--glass-border);
+            font-size: 13px;
+            background: var(--glass);
+            color: #fff;
+            outline: none;
+            transition: all .25s
+        }
+
+        #place-search:focus {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, .08);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, .15)
+        }
+
+        #place-search::placeholder {
+            color: var(--ink3)
+        }
+
+        #search-go {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--accent2);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 0;
+            transition: transform .2s
+        }
+
+        #search-go:hover {
+            transform: translateY(-50%) scale(1.15)
+        }
+
+        #search-dropdown {
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: var(--surface2);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--r);
+            box-shadow: var(--shadow);
+            z-index: 700;
+            display: none;
+            max-height: 220px;
+            overflow-y: auto;
+            backdrop-filter: blur(20px)
+        }
+
+        .sd-item {
+            padding: 11px 16px;
+            font-size: 13px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            color: var(--ink2);
+            transition: all .15s
+        }
+
+        .sd-item:last-child {
+            border-bottom: none
+        }
+
+        .sd-item:hover {
+            background: rgba(99, 102, 241, .08);
+            color: var(--ink)
+        }
+
+        .tb-select {
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1.5px solid var(--glass-border);
+            background: var(--glass);
+            color: #fff;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all .2s
+        }
+
+        .tb-select:hover {
+            border-color: var(--accent)
+        }
+
+        .tb-btn {
+            padding: 8px 18px;
+            border-radius: 10px;
+            border: none;
+            background: var(--grad);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all .25s;
+            box-shadow: 0 2px 12px rgba(99, 102, 241, .3)
+        }
+
+        .tb-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(99, 102, 241, .45)
+        }
+
+        .tb-btn:active {
+            transform: translateY(0)
+        }
+
+        .tb-btn.ghost {
+            background: var(--glass);
+            border: 1.5px solid var(--glass-border);
+            box-shadow: none
+        }
+
+        .tb-btn.ghost:hover {
+            background: var(--glass2);
+            border-color: var(--accent)
+        }
+
+        #loading {
+            color: var(--accent2);
+            font-size: 12px;
+            display: none;
+            margin-left: 4px;
+            animation: spin 1s linear infinite
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        .tb-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-left: auto
+        }
+
+        #user-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 14px 5px 5px;
+            background: var(--glass);
+            border: 1.5px solid var(--glass-border);
+            border-radius: 28px;
+            cursor: pointer;
+            transition: all .25s
+        }
+
+        #user-pill:hover {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, .1);
+            transform: scale(1.02)
+        }
+
+        #user-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0
+        }
+
+        #user-name-pill {
+            font-size: 12px;
+            color: var(--ink);
+            font-weight: 500
+        }
+
+        /* MAP */
+        #map {
+            height: calc(100vh - 60px);
+            width: 100%
+        }
+
+        /* WEATHER */
+        #weather-box {
+            position: fixed;
+            top: 72px;
+            right: 14px;
+            background: rgba(17, 24, 39, .85);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--r);
+            padding: 14px 16px;
+            width: 195px;
+            font-size: 12px;
+            z-index: 500;
+            box-shadow: var(--shadow)
+        }
+
+        #weather-box b {
+            color: var(--ink);
+            font-size: 13px
+        }
+
+        #weather-content {
+            margin-top: 6px;
+            color: var(--ink2);
+            line-height: 1.7
+        }
+
+        /* SIDE PANEL */
+        .side-panel {
+            position: fixed;
+            top: 72px;
+            left: 14px;
+            width: 330px;
+            max-height: calc(100vh - 84px);
+            overflow-y: auto;
+            z-index: 500;
+            display: none;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        .side-panel.open {
+            display: flex
+        }
+
+        .panel-card {
+            background: rgba(17, 24, 39, .9);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--r);
+            box-shadow: var(--shadow);
+            overflow: hidden
+        }
+
+        .panel-head {
+            background: linear-gradient(135deg, var(--surface2), var(--surface));
+            padding: 14px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .ph-close {
+            background: none;
+            border: none;
+            color: var(--ink3);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0;
+            transition: all .2s;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .ph-close:hover {
+            color: var(--ink);
+            background: rgba(255, 255, 255, .08)
+        }
+
+        .panel-body {
+            padding: 14px
+        }
+
+        /* Result cards */
+        .result-card {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: all .2s;
+            display: flex;
+            flex-direction: column;
+            gap: 6px
+        }
+
+        .result-card:last-child {
+            border-bottom: none
+        }
+
+        .result-card:hover {
+            background: rgba(99, 102, 241, .05)
+        }
+
+        .rc-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px
+        }
+
+        .rc-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 15px;
+            line-height: 1.3;
+            flex: 1
+        }
+
+        .comfort-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 12px;
+            white-space: nowrap
+        }
+
+        .badge-high {
+            background: rgba(16, 185, 129, .12);
+            color: var(--green)
+        }
+
+        .badge-moderate {
+            background: rgba(251, 191, 36, .12);
+            color: var(--gold)
+        }
+
+        .badge-low {
+            background: rgba(239, 68, 68, .12);
+            color: var(--red)
+        }
+
+        .rc-meta {
+            font-size: 11px;
+            color: var(--ink3)
+        }
+
+        .rc-narrative {
+            font-size: 11.5px;
+            color: var(--ink2);
+            line-height: 1.6
+        }
+
+        .score-bars {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 5px
+        }
+
+        .score-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10px;
+            color: var(--ink3)
+        }
+
+        .score-label {
+            width: 68px;
+            flex-shrink: 0
+        }
+
+        .score-track {
+            flex: 1;
+            height: 4px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden
+        }
+
+        .score-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width .6s ease
+        }
+
+        .fill-safety {
+            background: linear-gradient(90deg, #ef4444, #f97316)
+        }
+
+        .fill-infra {
+            background: linear-gradient(90deg, #f59e0b, #fbbf24)
+        }
+
+        .fill-access {
+            background: linear-gradient(90deg, #10b981, #34d399)
+        }
+
+        .fill-seasonal {
+            background: linear-gradient(90deg, #3b82f6, #60a5fa)
+        }
+
+        .fill-amenities {
+            background: linear-gradient(90deg, #8b5cf6, #a78bfa)
+        }
+
+        .score-val {
+            font-size: 10px;
+            font-weight: 700;
+            width: 24px;
+            text-align: right;
+            color: var(--ink)
+        }
+
+        .rc-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 5px
+        }
+
+        .rc-btn {
+            flex: 1;
+            padding: 7px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 500;
+            border: 1px solid var(--border);
+            background: none;
+            color: var(--ink2);
+            cursor: pointer;
+            transition: all .2s
+        }
+
+        .rc-btn:hover {
+            background: var(--glass);
+            color: var(--ink)
+        }
+
+        .rc-btn.primary {
+            background: var(--grad);
+            color: #fff;
+            border: none;
+            box-shadow: 0 2px 12px rgba(99, 102, 241, .3)
+        }
+
+        .rc-btn.primary:hover {
+            box-shadow: 0 4px 16px rgba(99, 102, 241, .5);
+            transform: translateY(-1px)
+        }
+
+        /* DASHBOARD */
+        #dashboard-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 420px;
+            background: var(--bg);
+            border-left: 1px solid var(--glass-border);
+            z-index: 800;
+            display: none;
+            flex-direction: column;
+            box-shadow: -12px 0 60px rgba(0, 0, 0, .5)
+        }
+
+        #dashboard-panel.open {
+            display: flex;
+            animation: slideInRight .35s cubic-bezier(.4, 0, .2, 1)
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(80px);
+                opacity: 0
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1
+            }
+        }
+
+        .dp-head {
+            padding: 28px 22px 22px;
+            background: linear-gradient(135deg, #1a1f42 0%, #0f1629 100%);
+            border-bottom: 1px solid var(--glass-border);
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden
+        }
+
+        .dp-head::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 160px;
+            height: 160px;
+            background: radial-gradient(circle, rgba(99, 102, 241, .2), transparent 70%);
+            border-radius: 50%
+        }
+
+        .dp-head::after {
+            content: '';
+            position: absolute;
+            bottom: -30px;
+            left: 20px;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(168, 85, 247, .12), transparent 70%);
+            border-radius: 50%
+        }
+
+        .dp-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 24px;
+            margin-bottom: 4px;
+            background: var(--grad2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            z-index: 1
+        }
+
+        .dp-user {
+            font-size: 12px;
+            color: var(--ink3);
+            margin-top: 2px;
+            position: relative;
+            z-index: 1
+        }
+
+        .dp-close {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--ink2);
+            cursor: pointer;
+            font-size: 16px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all .2s;
+            z-index: 2
+        }
+
+        .dp-close:hover {
+            background: rgba(239, 68, 68, .15);
+            color: var(--red);
+            border-color: rgba(239, 68, 68, .3)
+        }
+
+        .dp-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            background: var(--surface);
+            gap: 0
+        }
+
+        .dp-tab {
+            flex: 1;
+            padding: 13px 6px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--ink3);
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-bottom: 2.5px solid transparent;
+            transition: all .2s;
+            white-space: nowrap
+        }
+
+        .dp-tab.on {
+            color: var(--accent2);
+            border-bottom-color: var(--accent);
+            background: rgba(99, 102, 241, .04)
+        }
+
+        .dp-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px
+        }
+
+        /* Saved items */
+        .saved-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all .25s;
+            background: var(--surface)
+        }
+
+        .saved-item:hover {
+            border-color: var(--accent);
+            transform: translateX(4px);
+            background: rgba(99, 102, 241, .04);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .2)
+        }
+
+        .si-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            background: var(--surface2)
+        }
+
+        .si-body {
+            flex: 1;
+            min-width: 0
+        }
+
+        .si-name {
+            font-weight: 600;
+            font-size: 13px;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis
+        }
+
+        .si-meta {
+            font-size: 11px;
+            color: var(--ink3);
+            margin-bottom: 4px
+        }
+
+        .si-note {
+            font-size: 11px;
+            color: var(--ink2);
+            font-style: italic
+        }
+
+        .si-del {
+            background: none;
+            border: none;
+            color: var(--ink3);
+            cursor: pointer;
+            font-size: 14px;
+            flex-shrink: 0;
+            padding: 4px;
+            transition: all .2s;
+            border-radius: 6px
+        }
+
+        .si-del:hover {
+            color: var(--red);
+            background: rgba(239, 68, 68, .1)
+        }
+
+        .status-pill {
+            display: inline-block;
+            font-size: 10px;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            margin-bottom: 4px
+        }
+
+        .sp-saved {
+            background: rgba(59, 130, 246, .12);
+            color: var(--blue)
+        }
+
+        .sp-visited {
+            background: rgba(16, 185, 129, .12);
+            color: var(--green)
+        }
+
+        .sp-wishlist {
+            background: rgba(251, 191, 36, .12);
+            color: var(--gold)
+        }
+
+        /* Trip card */
+        .trip-card {
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            margin-bottom: 10px;
+            overflow: hidden;
+            background: var(--surface)
+        }
+
+        .tc-head {
+            background: linear-gradient(135deg, var(--surface2), var(--surface3));
+            padding: 14px 16px;
+            font-size: 12px;
+            font-weight: 600
+        }
+
+        .tc-route {
+            font-family: 'Playfair Display', serif;
+            font-size: 15px;
+            margin-bottom: 3px
+        }
+
+        .tc-meta {
+            font-size: 11px;
+            color: var(--ink3)
+        }
+
+        .tc-body {
+            padding: 14px 16px
+        }
+
+        .transport-opt {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all .2s;
+            background: var(--surface)
+        }
+
+        .transport-opt:hover {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, .04)
+        }
+
+        .transport-opt.recommended {
+            border-color: var(--green);
+            background: rgba(16, 185, 129, .04)
+        }
+
+        .to-emoji {
+            font-size: 22px;
+            margin-top: 2px
+        }
+
+        .to-info {
+            flex: 1
+        }
+
+        .to-name {
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 3px
+        }
+
+        .to-detail {
+            font-size: 11px;
+            color: var(--ink2);
+            margin-bottom: 2px;
+            line-height: 1.5
+        }
+
+        .to-cost {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--accent2);
+            white-space: nowrap
+        }
+
+        .rec-badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            background: var(--green);
+            color: #fff;
+            border-radius: 10px;
+            font-weight: 600;
+            margin-left: 6px
+        }
+
+        .itin-day {
+            border-left: 2.5px solid var(--accent);
+            padding-left: 16px;
+            margin-bottom: 18px;
+            position: relative
+        }
+
+        .itin-day::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 4px;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, .2)
+        }
+
+        .itin-day-title {
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: var(--accent2)
+        }
+
+        .itin-slot {
+            font-size: 12px;
+            color: var(--ink2);
+            margin-bottom: 5px;
+            line-height: 1.6;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, .02)
+        }
+
+        .itin-slot span {
+            font-weight: 600;
+            color: var(--ink);
+            margin-right: 4px
+        }
+
+        .cost-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            padding: 7px 0;
+            border-bottom: 1px solid var(--border);
+            color: var(--ink2)
+        }
+
+        .cost-total {
+            font-weight: 700;
+            font-size: 15px;
+            color: var(--accent2);
+            border-bottom: none
+        }
+
+        /* TRIP MODAL */
+        #trip-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .7);
+            backdrop-filter: blur(10px);
+            z-index: 900;
+            display: none;
+            align-items: center;
+            justify-content: center
+        }
+
+        #trip-modal.open {
+            display: flex
+        }
+
+        .tm-box {
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 22px;
+            padding: 36px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+            animation: fadeUp .3s ease
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .tm-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            margin-bottom: 4px;
+            background: var(--grad2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent
+        }
+
+        .tm-sub {
+            font-size: 13px;
+            color: var(--ink3);
+            margin-bottom: 24px
+        }
+
+        .fm-field {
+            margin-bottom: 18px
+        }
+
+        .fm-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--ink2);
+            margin-bottom: 7px;
+            letter-spacing: .5px;
+            text-transform: uppercase
+        }
+
+        .fm-input {
+            width: 100%;
+            padding: 11px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            font-size: 13px;
+            color: var(--ink);
+            background: var(--surface2);
+            outline: none;
+            transition: all .25s
+        }
+
+        .fm-input:focus {
+            border-color: var(--accent);
+            background: rgba(99, 102, 241, .06);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, .1)
+        }
+
+        .transport-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px
+        }
+
+        .t-chip {
+            padding: 12px;
+            border: 1.5px solid var(--border);
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .2s;
+            font-size: 12px;
+            color: var(--ink2);
+            background: var(--surface2)
+        }
+
+        .t-chip:hover {
+            border-color: var(--accent);
+            color: var(--accent2)
+        }
+
+        .t-chip.on {
+            background: var(--grad);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, .35)
+        }
+
+        .t-chip .t-em {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 4px
+        }
+
+        .tm-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px
+        }
+
+        .tm-btn {
+            flex: 1;
+            padding: 13px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .25s
+        }
+
+        .tm-btn.primary {
+            background: var(--grad);
+            color: #fff;
+            border: none;
+            box-shadow: 0 4px 16px rgba(99, 102, 241, .35)
+        }
+
+        .tm-btn.primary:hover {
+            box-shadow: 0 6px 24px rgba(99, 102, 241, .5);
+            transform: translateY(-2px)
+        }
+
+        .tm-btn.secondary {
+            background: none;
+            border: 1.5px solid var(--border);
+            color: var(--ink2)
+        }
+
+        .tm-btn.secondary:hover {
+            background: var(--glass);
+            border-color: var(--ink3)
+        }
+
+        /* AUTH MODAL — FULL SCREEN PREMIUM */
+        #auth-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            display: none;
+            background: var(--bg)
+        }
+
+        #auth-modal.open {
+            display: flex;
+            animation: authFade .5s ease
+        }
+
+        @keyframes authFade {
+            from {
+                opacity: 0
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        .auth-split {
+            display: flex;
+            width: 100%;
+            height: 100%
+        }
+
+        .auth-left {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px;
+            position: relative;
+            overflow: hidden
+        }
+
+        .auth-left::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 30% 40%, rgba(99, 102, 241, .18) 0%, transparent 55%), radial-gradient(ellipse at 80% 80%, rgba(168, 85, 247, .12) 0%, transparent 50%), radial-gradient(ellipse at 20% 90%, rgba(59, 130, 246, .08) 0%, transparent 40%)
+        }
+
+        .auth-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            animation: orbFloat 8s ease-in-out infinite
+        }
+
+        .auth-orb-1 {
+            width: 320px;
+            height: 320px;
+            background: rgba(99, 102, 241, .22);
+            top: -80px;
+            left: -60px
+        }
+
+        .auth-orb-2 {
+            width: 220px;
+            height: 220px;
+            background: rgba(168, 85, 247, .16);
+            bottom: 60px;
+            right: 30px;
+            animation-delay: -4s
+        }
+
+        .auth-orb-3 {
+            width: 150px;
+            height: 150px;
+            background: rgba(59, 130, 246, .12);
+            top: 40%;
+            left: 60%;
+            animation-delay: -2s
+        }
+
+        @keyframes orbFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1)
+            }
+
+            50% {
+                transform: translateY(-25px) scale(1.06)
+            }
+        }
+
+        .auth-brand {
+            text-align: center;
+            position: relative;
+            z-index: 1;
+            max-width: 500px
+        }
+
+        .auth-brand-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 56px;
+            font-weight: 700;
+            background: var(--grad2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 14px;
+            line-height: 1.1
+        }
+
+        .auth-brand-tag {
+            font-size: 18px;
+            color: var(--ink2);
+            margin-bottom: 48px;
+            line-height: 1.6
+        }
+
+        .auth-features {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            text-align: left
+        }
+
+        .auth-feat {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            color: var(--ink2);
+            font-size: 14px;
+            line-height: 1.5
+        }
+
+        .auth-feat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: var(--glass2);
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0
+        }
+
+        .auth-right {
+            width: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px;
+            background: rgba(17, 24, 39, .7);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border-left: 1px solid var(--glass-border)
+        }
+
+        .am-box {
+            width: 100%;
+            max-width: 400px
+        }
+
+        .am-logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            margin-bottom: 6px;
+            background: var(--grad2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent
+        }
+
+        .am-sub {
+            font-size: 13px;
+            color: var(--ink3);
+            margin-bottom: 30px
+        }
+
+        .am-tabs {
+            display: flex;
+            gap: 0;
+            margin-bottom: 28px;
+            background: var(--surface2);
+            border-radius: 14px;
+            padding: 4px
+        }
+
+        .am-tab {
+            flex: 1;
+            padding: 11px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--ink3);
+            border: none;
+            background: none;
+            cursor: pointer;
+            border-radius: 11px;
+            transition: all .25s
+        }
+
+        .am-tab.on {
+            background: var(--grad);
+            color: #fff;
+            box-shadow: 0 2px 14px rgba(99, 102, 241, .35)
+        }
+
+        .am-error {
+            background: rgba(239, 68, 68, .08);
+            border: 1px solid rgba(239, 68, 68, .2);
+            border-radius: 12px;
+            padding: 11px 16px;
+            font-size: 12px;
+            color: var(--red);
+            margin-bottom: 16px;
+            display: none
+        }
+
+        .pw-wrap {
+            position: relative
+        }
+
+        .pw-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--ink3);
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0
+        }
+
+        /* CHAT */
+        #chat-container {
+            position: fixed;
+            bottom: 18px;
+            right: 18px;
+            width: 380px;
+            background: rgba(17, 24, 39, .92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .5);
+            display: flex;
+            flex-direction: column;
+            z-index: 500;
+            overflow: hidden;
+            transition: all .3s cubic-bezier(.4, 0, .2, 1)
+        }
+
+        #chat-header {
+            background: linear-gradient(135deg, #1a1f42, #1e293b);
+            padding: 14px 18px;
+            font-size: 13px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border)
+        }
+
+        .chat-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--grad);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, .3)
+        }
+
+        .chat-title-wrap {
+            flex: 1
+        }
+
+        .chat-name {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink)
+        }
+
+        .chat-status {
+            font-size: 10px;
+            color: var(--green);
+            display: flex;
+            align-items: center;
+            gap: 5px
+        }
+
+        .chat-status::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            display: inline-block;
+            animation: pulse 2s infinite
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .4
+            }
+        }
+
+        #chat-header .ch-right {
+            margin-left: auto;
+            display: flex;
+            gap: 6px
+        }
+
+        .ch-btn {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            color: var(--ink2);
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 8px;
+            transition: all .2s
+        }
+
+        .ch-btn:hover {
+            background: rgba(99, 102, 241, .15);
+            color: var(--accent2);
+            border-color: var(--accent)
+        }
+
+        #chat-plan-badge {
+            display: none;
+            background: rgba(59, 130, 246, .1);
+            border: 1px solid rgba(59, 130, 246, .2);
+            border-radius: 10px;
+            padding: 7px 14px;
+            font-size: 11px;
+            color: var(--blue);
+            margin: 8px 14px 0
+        }
+
+        #chat-plan-badge.show {
+            display: block
+        }
+
+        #chat-box {
+            height: 260px;
+            overflow-y: auto;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: linear-gradient(180deg, var(--bg) 0%, rgba(17, 24, 39, .5) 100%)
+        }
+
+        .msg-row {
+            display: flex;
+            gap: 6px;
+            animation: msgIn .25s ease
+        }
+
+        @keyframes msgIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+
+            to {
+                opacity: 1;
+                transform: none
+            }
+        }
+
+        .msg-row.user {
+            flex-direction: row-reverse
+        }
+
+        .bubble {
+            max-width: 85%;
+            padding: 10px 15px;
+            border-radius: 16px;
+            line-height: 1.6;
+            font-size: 12.5px;
+            white-space: pre-wrap
+        }
+
+        .bubble.bot {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            border-top-left-radius: 4px
+        }
+
+        .bubble.user {
+            background: var(--grad);
+            color: #fff;
+            border-top-right-radius: 4px;
+            box-shadow: 0 2px 14px rgba(99, 102, 241, .3)
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 5px;
+            padding: 12px 16px;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            border-top-left-radius: 4px;
+            width: fit-content
+        }
+
+        .typing-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--ink3);
+            animation: typeDot 1.2s ease-in-out infinite
+        }
+
+        .typing-dots span:nth-child(2) {
+            animation-delay: .2s
+        }
+
+        .typing-dots span:nth-child(3) {
+            animation-delay: .4s
+        }
+
+        @keyframes typeDot {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0)
+            }
+
+            30% {
+                transform: translateY(-7px)
+            }
+        }
+
+        .chat-suggestions {
+            display: flex;
+            gap: 6px;
+            padding: 8px 14px;
+            overflow-x: auto;
+            flex-shrink: 0
+        }
+
+        .chat-chip {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            background: var(--glass2);
+            border: 1px solid var(--glass-border);
+            color: var(--ink2);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all .2s
+        }
+
+        .chat-chip:hover {
+            background: rgba(99, 102, 241, .12);
+            color: var(--accent2);
+            border-color: var(--accent)
+        }
+
+        #chat-input-area {
+            display: flex;
+            border-top: 1px solid var(--border);
+            background: rgba(17, 24, 39, .6)
+        }
+
+        #chat-input {
+            flex: 1;
+            padding: 13px 16px;
+            border: none;
+            outline: none;
+            font-size: 13px;
+            color: var(--ink);
+            background: transparent
+        }
+
+        #chat-input::placeholder {
+            color: var(--ink3)
+        }
+
+        #send-btn {
+            padding: 12px 18px;
+            background: var(--grad);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-size: 17px;
+            transition: all .2s
+        }
+
+        #send-btn:hover {
+            opacity: .85
+        }
+
+        /* PLAN MODE */
+        #chat-container.plan-mode #chat-header {
+            background: linear-gradient(135deg, #1a2a4a, #1e3560)
+        }
+
+        /* NOTE POPUP */
+        #note-popup {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .65);
+            backdrop-filter: blur(10px);
+            z-index: 950;
+            display: none;
+            align-items: center;
+            justify-content: center
+        }
+
+        #note-popup.open {
+            display: flex
+        }
+
+        .np-box {
+            background: var(--surface);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 32px;
+            width: 90%;
+            max-width: 420px;
+            box-shadow: var(--shadow);
+            animation: fadeUp .25s ease
+        }
+
+        /* TOAST */
+        #toast {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%) translateY(70px);
+            background: var(--surface2);
+            border: 1px solid var(--glass-border);
+            color: var(--ink);
+            padding: 13px 28px;
+            border-radius: 14px;
+            font-size: 13px;
+            z-index: 2000;
+            transition: all .35s cubic-bezier(.4, 0, .2, 1);
+            opacity: 0;
+            pointer-events: none;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, .4);
+            backdrop-filter: blur(12px)
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1
+        }
+
+        /* MARK BANNER */
+        #mark-banner {
+            position: fixed;
+            top: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--grad);
+            color: #fff;
+            padding: 10px 26px;
+            border-radius: 26px;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 600;
+            display: none;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, .4);
+            cursor: pointer
+        }
+
+        #mark-banner.show {
+            display: block;
+            animation: fadeUp .25s ease
+        }
+
+        /* COMMUNITY */
+        .comm-card {
+            border: 1px solid var(--border);
+            border-radius: var(--r);
+            padding: 18px;
+            margin-bottom: 10px;
+            transition: all .25s;
+            cursor: pointer;
+            background: var(--surface)
+        }
+
+        .comm-card:hover {
+            border-color: var(--accent);
+            transform: translateX(3px);
+            background: rgba(99, 102, 241, .04)
+        }
+
+        .comm-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 5px
+        }
+
+        .comm-desc {
+            font-size: 12px;
+            color: var(--ink2);
+            margin-bottom: 8px;
+            line-height: 1.5
+        }
+
+        .comm-meta {
+            font-size: 11px;
+            color: var(--ink3);
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+        .comm-cat {
+            background: rgba(99, 102, 241, .1);
+            color: var(--accent2);
+            padding: 3px 12px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 10px
+        }
+
+        .comm-btn {
+            padding: 7px 18px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all .2s
+        }
+
+        .comm-btn.join {
+            background: var(--grad);
+            color: #fff;
+            box-shadow: 0 2px 10px rgba(99, 102, 241, .3)
+        }
+
+        .comm-btn.join:hover {
+            box-shadow: 0 4px 16px rgba(99, 102, 241, .5);
+            transform: translateY(-1px)
+        }
+
+        .comm-btn.leave {
+            background: rgba(239, 68, 68, .08);
+            color: var(--red);
+            border: 1px solid rgba(239, 68, 68, .2)
+        }
+
+        .post-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 10px;
+            background: var(--surface2)
+        }
+
+        .post-author {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--ink);
+            margin-bottom: 2px
+        }
+
+        .post-time {
+            font-size: 10px;
+            color: var(--ink3);
+            margin-left: 6px
+        }
+
+        .post-text {
+            font-size: 13px;
+            color: var(--ink2);
+            line-height: 1.65;
+            margin-bottom: 8px
+        }
+
+        .post-like {
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 5px 14px;
+            font-size: 11px;
+            cursor: pointer;
+            color: var(--ink2);
+            transition: all .2s
+        }
+
+        .post-like:hover {
+            border-color: var(--red);
+            color: var(--red)
+        }
+
+        /* OFFLINE */
+        .offline-badge {
+            display: inline-block;
+            background: rgba(16, 185, 129, .1);
+            color: var(--green);
+            border: 1px solid rgba(16, 185, 129, .2);
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 10px;
+            margin-left: 6px
+        }
+
+        .save-offline-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, .08);
+            border: 1px solid rgba(16, 185, 129, .2);
+            color: var(--green);
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 16px;
+            width: 100%;
+            transition: all .2s
+        }
+
+        .save-offline-btn:hover {
+            background: rgba(16, 185, 129, .15);
+            transform: translateY(-1px)
+        }
+
+        .local-transport-box {
+            background: rgba(59, 130, 246, .05);
+            border: 1px solid rgba(59, 130, 246, .15);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px
+        }
+
+        .lt-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--blue);
+            letter-spacing: .6px;
+            text-transform: uppercase;
+            margin-bottom: 8px
+        }
+
+        .lt-row {
+            font-size: 12px;
+            color: var(--ink2);
+            padding: 3px 0;
+            line-height: 1.6
+        }
+
+        @media(max-width:900px) {
+            .auth-left {
+                display: none
+            }
+
+            .auth-right {
+                width: 100%;
+                border-left: none
+            }
+
+            #dashboard-panel {
+                width: 100%
+            }
+
+            #chat-container {
+                width: calc(100% - 36px)
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="logo">Path<b>Seeker</b></div>
+        <div class="search-wrap">
+            <input id="place-search" placeholder="Search any place in India..." autocomplete="off"
+                oninput="onSearchInput()" onkeydown="if(event.key==='Enter') doSearch()" />
+            <button id="search-go" onclick="doSearch()">🔍</button>
+            <div id="search-dropdown"></div>
+        </div>
+        <select class="tb-select" id="category">
+            <option value="attraction">Attractions</option>
+            <option value="temple">Temple</option>
+            <option value="waterfall">Waterfall</option>
+            <option value="park">Park</option>
+            <option value="museum">Museum</option>
+            <option value="fort">Fort</option>
+            <option value="beach">Beach</option>
+            <option value="cafe">Café</option>
+            <option value="restaurant">Restaurant</option>
+            <option value="viewpoint">Viewpoint</option>
+            <option value="bar">Bar/Nightlife</option>
+        </select>
+        <select class="tb-select" id="radius">
+            <option value="2000">2 km</option>
+            <option value="5000" selected>5 km</option>
+            <option value="10000">10 km</option>
+            <option value="20000">20 km</option>
+        </select>
+        <button class="tb-btn" onclick="loadPlaces()">Search</button>
+        <button class="tb-btn ghost" id="mark-btn" onclick="toggleMarkMode()" title="Click map to mark & save places">📌
+            Mark</button>
+        <button class="tb-btn ghost" onclick="openTripModal()" title="Plan a trip">🗺 Plan Trip</button>
+        <span id="loading">⏳</span>
+        <div class="tb-right">
+            <div id="user-pill" onclick="toggleDashboard()">
+                <div id="user-avatar">?</div>
+                <span id="user-name-pill">Sign In</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="mark-banner" onclick="toggleMarkMode()">📌 Mark Mode ON — click any spot on map to save &nbsp;✕</div>
+    <div id="map"></div>
+
+    <!-- WEATHER -->
+    <div id="weather-box"><b>🌦 Weather</b>
+        <div id="weather-content">Locating...</div>
+    </div>
+
+    <!-- RESULTS PANEL -->
+    <div class="side-panel" id="results-panel">
+        <div class="panel-card">
+            <div class="panel-head"><span id="panel-title">Results</span><button class="ph-close"
+                    onclick="closeResults()">✕</button></div>
+            <div id="cards-list"></div>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard-panel">
+        <div class="dp-head">
+            <div>
+                <div class="dp-title">My Dashboard</div>
+                <div class="dp-user" id="dp-user-label">Not signed in</div>
+            </div>
+            <button class="dp-close" onclick="closeDashboard()">✕</button>
+        </div>
+        <div class="dp-tabs">
+            <button class="dp-tab on" onclick="switchDpTab(this,'saved')">⭐ Saved</button>
+            <button class="dp-tab" onclick="switchDpTab(this,'trips')">🗺 Trips</button>
+            <button class="dp-tab" onclick="switchDpTab(this,'community')">👥 Community</button>
+            <button class="dp-tab" onclick="switchDpTab(this,'prefs')">⚙ Prefs</button>
+        </div>
+        <div class="dp-content" id="dp-content"></div>
+    </div>
+
+    <!-- TRIP MODAL -->
+    <div id="trip-modal" onclick="if(event.target===this)closeTripModal()">
+        <div class="tm-box">
+            <div class="tm-title">Plan Your Trip ✈️</div>
+            <div class="tm-sub">AI builds a personalised route with costs, timing & transport</div>
+            <div class="fm-field"><label class="fm-label">From</label><input class="fm-input" id="trip-from"
+                    placeholder="Your starting city e.g. Chennai" /></div>
+            <div class="fm-field"><label class="fm-label">To</label><input class="fm-input" id="trip-to"
+                    placeholder="Destination e.g. Munnar" /></div>
+            <div class="fm-field"><label class="fm-label">Days</label><input class="fm-input" id="trip-days"
+                    type="number" value="2" min="1" max="14" /></div>
+            <div class="fm-field">
+                <label class="fm-label">Preferred Transport</label>
+                <div class="transport-grid" id="transport-grid">
+                    <div class="t-chip on" data-val="train" onclick="pickTransport(this)"><span
+                            class="t-em">🚂</span>Train</div>
+                    <div class="t-chip" data-val="flight" onclick="pickTransport(this)"><span
+                            class="t-em">✈️</span>Flight</div>
+                    <div class="t-chip" data-val="bus" onclick="pickTransport(this)"><span class="t-em">🚌</span>Bus
+                    </div>
+                    <div class="t-chip" data-val="car" onclick="pickTransport(this)"><span class="t-em">🚗</span>Car/Cab
+                    </div>
+                </div>
+            </div>
+            <div class="fm-field"><label class="fm-label">Budget</label>
+                <select class="fm-input" id="trip-budget">
+                    <option value="budget">₹ Budget (under ₹800/day)</option>
+                    <option value="mid" selected>₹₹ Mid-range (₹800–2000/day)</option>
+                    <option value="premium">₹₹₹ Premium (₹2000+/day)</option>
+                </select>
+            </div>
+            <div class="tm-btns">
+                <button class="tm-btn secondary" onclick="closeTripModal()">Cancel</button>
+                <button class="tm-btn primary" id="plan-go-btn" onclick="generatePlan()">Generate Plan →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AUTH MODAL — PREMIUM FULL SCREEN -->
+    <div id="auth-modal" onclick="if(event.target===this && !authRequired)closeAuth()">
+        <div class="auth-split">
+            <div class="auth-left">
+                <div class="auth-orb auth-orb-1"></div>
+                <div class="auth-orb auth-orb-2"></div>
+                <div class="auth-orb auth-orb-3"></div>
+                <div class="auth-brand">
+                    <div class="auth-brand-logo">PathSeeker</div>
+                    <div class="auth-brand-tag">Discover India's most breathtaking<br>hidden gems with AI-powered
+                        exploration</div>
+                    <div class="auth-features">
+                        <div class="auth-feat">
+                            <div class="auth-feat-icon">🗺️</div>
+                            <div><strong>AI Discovery Engine</strong><br>Find hidden gems near you with comfort scoring
+                            </div>
+                        </div>
+                        <div class="auth-feat">
+                            <div class="auth-feat-icon">✈️</div>
+                            <div><strong>Smart Trip Planner</strong><br>Full itineraries with costs & transport options
+                            </div>
+                        </div>
+                        <div class="auth-feat">
+                            <div class="auth-feat-icon">👥</div>
+                            <div><strong>Travel Community</strong><br>Share tips & find travel buddies across India
+                            </div>
+                        </div>
+                        <div class="auth-feat">
+                            <div class="auth-feat-icon">🤖</div>
+                            <div><strong>AI Chat Assistant</strong><br>Ask anything about permits, safety & seasons
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="auth-right">
+                <div class="am-box">
+                    <div class="am-logo">PathSeeker</div>
+                    <div class="am-sub">Sign in to save places, plan trips & join the community</div>
+                    <div class="am-tabs">
+                        <button class="am-tab on" id="tab-login" onclick="switchAuthTab('login')">Sign In</button>
+                        <button class="am-tab" id="tab-register" onclick="switchAuthTab('register')">Create
+                            Account</button>
+                    </div>
+                    <div class="am-error" id="auth-error"></div>
+                    <div id="login-form">
+                        <div class="fm-field"><label class="fm-label">Email</label><input class="fm-input" id="l-email"
+                                type="email" placeholder="you@example.com"
+                                onkeydown="if(event.key==='Enter')doLogin()" /></div>
+                        <div class="fm-field"><label class="fm-label">Password</label>
+                            <div class="pw-wrap"><input class="fm-input" id="l-pw" type="password" placeholder="••••••"
+                                    onkeydown="if(event.key==='Enter')doLogin()" /><button class="pw-toggle"
+                                    onclick="togglePw('l-pw',this)">👁</button></div>
+                        </div>
+                        <button class="tm-btn primary" style="width:100%;margin-top:10px" onclick="doLogin()">Sign In
+                            →</button>
+                    </div>
+                    <div id="register-form" style="display:none">
+                        <div class="fm-field"><label class="fm-label">Full Name</label><input class="fm-input"
+                                id="r-name" placeholder="Your name" /></div>
+                        <div class="fm-field"><label class="fm-label">Email</label><input class="fm-input" id="r-email"
+                                type="email" placeholder="you@example.com" /></div>
+                        <div class="fm-field"><label class="fm-label">Password</label>
+                            <div class="pw-wrap"><input class="fm-input" id="r-pw" type="password"
+                                    placeholder="Min 6 characters" /><button class="pw-toggle"
+                                    onclick="togglePw('r-pw',this)">👁</button></div>
+                        </div>
+                        <button class="tm-btn primary" style="width:100%;margin-top:10px" onclick="doRegister()">Create
+                            Account →</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NOTE POPUP -->
+    <div id="note-popup" onclick="if(event.target===this)closeNote()">
+        <div class="np-box">
+            <div style="font-family:'Playfair Display',serif;font-size:20px;margin-bottom:4px" id="note-place-name">
+            </div>
+            <div style="font-size:12px;color:var(--ink3);margin-bottom:16px">Add a personal note</div>
+            <textarea class="fm-input" id="note-text" rows="3" style="resize:none"
+                placeholder="e.g. Visit before monsoon, ask for local guide..."></textarea>
+            <div style="display:flex;gap:8px;margin-top:14px">
+                <select class="fm-input" id="note-status" style="flex:1">
+                    <option value="saved">⭐ Saved</option>
+                    <option value="wishlist">💛 Wishlist</option>
+                    <option value="visited">✅ Visited</option>
+                </select>
+            </div>
+            <div class="tm-btns" style="margin-top:14px">
+                <button class="tm-btn secondary" onclick="closeNote()">Cancel</button>
+                <button class="tm-btn primary" onclick="confirmSave()">Save Place</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHAT -->
+    <div id="chat-container">
+        <div id="chat-header">
+            <div class="chat-avatar">🗺️</div>
+            <div class="chat-title-wrap">
+                <div class="chat-name">PathSeeker AI</div>
+                <div class="chat-status">Online</div>
+            </div>
+            <div class="ch-right">
+                <button class="ch-btn" id="chat-plan-toggle" onclick="togglePlanMode()"
+                    title="Toggle trip-context mode">📋 Plan</button>
+                <button class="ch-btn" onclick="clearChat()">Clear</button>
+                <button class="ch-btn" onclick="minimiseChat()" id="chat-min-btn">▼</button>
+            </div>
+        </div>
+        <div id="chat-plan-badge">📋 Trip-context ON — I know your current plan!</div>
+        <div id="chat-box"></div>
+        <div class="chat-suggestions" id="chat-suggestions">
+            <div class="chat-chip" onclick="quickChat(this)">🏛 Temples near me</div>
+            <div class="chat-chip" onclick="quickChat(this)">🌊 Hidden waterfalls</div>
+            <div class="chat-chip" onclick="quickChat(this)">☕ Best cafés nearby</div>
+            <div class="chat-chip" onclick="quickChat(this)">🏖 Secret beaches</div>
+        </div>
+        <div id="chat-input-area">
+            <input id="chat-input" placeholder="Ask about permits, safety, season..."
+                onkeydown="if(event.key==='Enter') sendMessage()" />
+            <button id="send-btn" onclick="sendMessage()">→</button>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+    <script>
+        var map, userMarker, userLat = null, userLon = null, firstLoad = true;
+        var placeMarkers = [], aiMarkers = [], savedMarkers = [];
+        var markMode = false, pendingSave = null;
+        var currentUser = null, chatMinimised = false;
+        var selectedTransport = 'train';
+        var authRequired = false, searchTimer = null;
+        var planMode = false, currentPlan = null;
+
+        map = L.map('map', { zoomControl: true, minZoom: 4, maxZoom: 18 }).setView([20.5937, 78.9629], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+        map.on('click', function (e) { if (!markMode) return; pendingSave = { latitude: e.latlng.lat, longitude: e.latlng.lng, name: '', category: 'place', comfort_score: 0, narrative: '' }; document.getElementById('note-place-name').textContent = 'Mark this location'; document.getElementById('note-text').value = ''; openNote() });
+
+        var $ = id => document.getElementById(id);
+        function showLoading(v) { $('loading').style.display = v ? 'inline' : 'none' }
+        function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2800) }
+        function clearMarkers() { placeMarkers.forEach(m => map.removeLayer(m)); placeMarkers = [] }
+        function clearAIMarkers() { aiMarkers.forEach(m => map.removeLayer(m)); aiMarkers = [] }
+        function fitTo(arr, pad) { if (arr.length) map.fitBounds(new L.featureGroup(arr).getBounds().pad(pad || .25)) }
+        function catEmoji(c) { return { temple: '🕌', waterfall: '🌊', park: '🌿', museum: '🏛', fort: '🏯', beach: '🏖', cafe: '☕', restaurant: '🍽', viewpoint: '👁', bar: '🍺', nightclub: '🎉', attraction: '⭐', historic: '🗿', place_of_worship: '🛕' }[c] || '📍' }
+        function tierClass(t) { return t === 'high' ? 'badge-high' : t === 'low' ? 'badge-low' : 'badge-moderate' }
+        function tierEmoji(t) { return t === 'high' ? '✅' : t === 'low' ? '🔴' : '⚠️' }
+        function makeIcon(tier, emoji) { var c = { high: '#10b981', moderate: '#fbbf24', low: '#ef4444' }[tier] || '#fbbf24'; return L.divIcon({ className: '', html: '<div style="background:' + c + ';color:#fff;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 3px 10px rgba(0,0,0,.35);border:2px solid #fff"><span style="transform:rotate(45deg)">' + (emoji || '📍') + '</span></div>', iconSize: [34, 34], iconAnchor: [17, 34], popupAnchor: [0, -36] }) }
+        function savedIcon() { return L.divIcon({ className: '', html: '<div style="background:#6366f1;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.3);border:2px solid #fff">⭐</div>', iconSize: [30, 30], iconAnchor: [15, 30], popupAnchor: [0, -32] }) }
+        function togglePw(id, btn) { var inp = $(id); if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈' } else { inp.type = 'password'; btn.textContent = '👁' } }
+        function quickChat(chip) { $('chat-input').value = chip.textContent.trim(); sendMessage() }
+
+        function onSearchInput() { clearTimeout(searchTimer); var q = $('place-search').value.trim(); if (q.length < 2) { $('search-dropdown').style.display = 'none'; return } searchTimer = setTimeout(function () { fetchSuggestions(q) }, 400) }
+        function fetchSuggestions(q) { fetch('/api/geocode?q=' + encodeURIComponent(q)).then(function (r) { return r.json() }).then(function (data) { var dd = $('search-dropdown'); if (!data.length) { dd.style.display = 'none'; return } dd.innerHTML = ''; data.forEach(function (item) { var d = document.createElement('div'); d.className = 'sd-item'; d.textContent = item.name; d.onclick = function () { $('place-search').value = item.name.split(',')[0]; dd.style.display = 'none'; flyToPlace(item.lat, item.lon, item.name) }; dd.appendChild(d) }); dd.style.display = 'block' }).catch(function () { }) }
+        function doSearch() { var q = $('place-search').value.trim(); if (!q) return; $('search-dropdown').style.display = 'none'; fetch('/api/geocode?q=' + encodeURIComponent(q)).then(function (r) { return r.json() }).then(function (data) { if (data.length) flyToPlace(data[0].lat, data[0].lon, data[0].name); else toast('Place not found.') }) }
+        function flyToPlace(lat, lon, name) { map.flyTo([lat, lon], 13, { duration: 1.5 }); L.popup().setLatLng([lat, lon]).setContent('<b>' + name.split(',')[0] + '</b><br><small>' + lat.toFixed(4) + ', ' + lon.toFixed(4) + '</small>').openOn(map); toast('Navigated to ' + name.split(',')[0]) }
+        document.addEventListener('click', function (e) { if (!e.target.closest('.search-wrap')) $('search-dropdown').style.display = 'none' });
+
+        function toggleMarkMode() { if (!currentUser) { requireLogin(); return } markMode = !markMode; $('mark-banner').className = markMode ? 'show' : ''; $('mark-btn').style.background = markMode ? 'var(--accent)' : ''; toast(markMode ? '📌 Click anywhere on the map' : 'Mark mode off') }
+        var notePlaceData = null;
+        function openSaveFlow(place) { if (!currentUser) { requireLogin(); return } notePlaceData = place; $('note-place-name').textContent = place.name || 'This Location'; $('note-text').value = place.narrative || ''; $('note-status').value = 'saved'; openNote() }
+        function openNote() { $('note-popup').classList.add('open') }
+        function closeNote() { $('note-popup').classList.remove('open'); pendingSave = null; notePlaceData = null }
+        function confirmSave() { var data = notePlaceData || pendingSave; if (!data) return closeNote(); if (!data.name) { var n = prompt('Name this place:', 'My Marked Spot'); if (!n) { closeNote(); return } data.name = n } data.note = $('note-text').value; data.status = $('note-status').value; fetch('/api/saved', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then(function (r) { return r.json() }).then(function (res) { if (res.ok) { toast('⭐ ' + data.name + ' saved!'); var m = L.marker([data.latitude, data.longitude], { icon: savedIcon() }).addTo(map).bindPopup('<b>⭐ ' + data.name + '</b><br><small>' + data.status + '</small>'); savedMarkers.push(m); if (dpCurrentTab === 'saved') loadDpSaved() } else toast('Error: ' + res.error); closeNote() }) }
+        function loadPlaces() { if (!userLat || !userLon) return; clearMarkers(); var cat = $('category').value, rad = $('radius').value; showLoading(true); fetch('/api/places?lat=' + userLat + '&lon=' + userLon + '&category=' + cat + '&radius=' + rad).then(function (r) { return r.json() }).then(function (data) { showLoading(false); if (!Array.isArray(data) || !data.length) return; data.forEach(function (p) { var m = L.marker([p.latitude || p.lat, p.longitude || p.lon]).addTo(map).bindPopup('<b>' + p.name + '</b><br>' + (p.distance_km || '?') + ' km'); placeMarkers.push(m) }); fitTo(placeMarkers) }).catch(function () { showLoading(false) }) }
+        function loadWeather() { if (!userLat || !userLon) return; fetch('/api/weather?lat=' + userLat + '&lon=' + userLon).then(function (r) { return r.json() }).then(function (d) { if (d.current) $('weather-content').innerHTML = '🌡 ' + d.current.temperature + '°C &nbsp;💨 ' + d.current.windspeed + 'km/h' }) }
+
+        function addBubble(text, role) { var box = $('chat-box'); var row = document.createElement('div'); row.className = 'msg-row ' + role; row.innerHTML = '<div class="bubble ' + role + '">' + text + '</div>'; box.appendChild(row); box.scrollTop = box.scrollHeight }
+        function sendMessage() { var input = $('chat-input'); var msg = input.value.trim(); if (!msg) return; if (!userLat || !userLon) { toast('Waiting for GPS...'); return } addBubble(msg, 'user'); input.value = ''; showLoading(true); if (planMode && currentPlan) { fetch('/api/chat/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: msg, plan: currentPlan, location: userLat + ',' + userLon }) }).then(function (r) { return r.json() }).then(function (d) { showLoading(false); addBubble(d.reply || 'Sorry, I could not process that.', 'bot') }).catch(function () { showLoading(false); addBubble('Network error.', 'bot') }); return } fetch('/api/ai-map', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: msg, lat: userLat, lon: userLon, radius: parseInt($('radius').value) }) }).then(function (r) { return r.json() }).then(function (data) { showLoading(false); if (data.reply) addBubble(data.reply, 'bot'); var places = data.places || []; if (places.length) { renderResults(places, data); clearAIMarkers(); places.forEach(function (p, i) { var icon = makeIcon(p.comfort_tier || 'moderate', catEmoji(p.category)); var m = L.marker([p.latitude, p.longitude], { icon: icon }).addTo(map).bindPopup(buildPopup(p)); aiMarkers.push(m) }); fitTo(aiMarkers, .3) } }).catch(function () { showLoading(false); fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: msg, location: userLat + ',' + userLon }) }).then(function (r) { return r.json() }).then(function (d) { if (d.reply) addBubble(d.reply, 'bot') }) }) }
+        function togglePlanMode() { planMode = !planMode; var cc = $('chat-container'); var badge = $('chat-plan-badge'); if (planMode) { if (!currentPlan) { toast('Generate a trip plan first!'); planMode = false; return } cc.classList.add('plan-mode'); badge.classList.add('show'); addBubble('Trip-context mode ON!', 'bot') } else { cc.classList.remove('plan-mode'); badge.classList.remove('show') } }
+        function buildPopup(p) { return '<div style="min-width:200px"><div style="font-family:Playfair Display,serif;font-size:14px;margin-bottom:4px">' + p.name + '</div><div style="font-size:11px;color:#94a3b8;margin-bottom:6px">' + p.category + ' · ' + p.distance_km + 'km</div>' + (p.narrative ? '<div style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:6px">' + p.narrative + '</div>' : '') + '<div style="padding:6px 10px;background:#1e293b;border-radius:8px;font-size:12px;font-weight:600;text-align:center;margin-bottom:6px;color:#f1f5f9">' + tierEmoji(p.comfort_tier) + ' Comfort: ' + p.comfort_score + '/100</div><button onclick="openSaveFlow(' + JSON.stringify(p).replace(/"/g, '&quot;').replace(/'/g, "\\'") + ')\" style="width:100%;padding:7px;border-radius:8px;border:none;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-size:12px;font-weight:600;cursor:pointer">⭐ Save Place</button></div>' }
+        function clearChat() { $('chat-box').innerHTML = '' }
+        function minimiseChat() { chatMinimised = !chatMinimised; $('chat-box').style.display = chatMinimised ? 'none' : 'flex'; $('chat-input-area').style.display = chatMinimised ? 'none' : 'flex'; var cs = $('chat-suggestions'); if (cs) cs.style.display = chatMinimised ? 'none' : 'flex'; $('chat-min-btn').textContent = chatMinimised ? '▲' : '▼' }
+
+        function renderResults(places, data) { $('panel-title').textContent = places.length + ' results · ' + (data.total_scanned || 0) + ' scanned'; $('cards-list').innerHTML = ''; places.forEach(function (p, i) { var tier = p.comfort_tier || 'moderate'; var bd = p.score_breakdown || {}; var card = document.createElement('div'); card.className = 'result-card'; card.onclick = function () { map.setView([p.latitude, p.longitude], 16); aiMarkers[i] && aiMarkers[i].openPopup() }; card.innerHTML = '<div class="rc-top"><div class="rc-name">' + p.name + '</div><span class="comfort-badge ' + tierClass(tier) + '">' + tierEmoji(tier) + ' ' + p.comfort_score + '</span></div><div class="rc-meta">' + catEmoji(p.category) + ' ' + p.category + ' · 📍' + p.distance_km + 'km · ' + (p.source || '') + '</div>' + (p.narrative ? '<div class="rc-narrative">' + p.narrative + '</div>' : '') + (Object.keys(bd).length ? '<div class="score-bars">' + sr('🛡 Safety', bd.safety, 'fill-safety') + sr('🏗 Infra', bd.infrastructure, 'fill-infra') + sr('♿ Access', bd.accessibility, 'fill-access') + sr('🌤 Season', bd.seasonal, 'fill-seasonal') + sr('🍽 Amenity', bd.amenities, 'fill-amenities') + '</div>' : '') + '<div class="rc-actions"><button class="rc-btn" onclick="event.stopPropagation();openSaveFlow(' + JSON.stringify(p).replace(/"/g, '&quot;') + ')">⭐ Save</button><button class="rc-btn primary" onclick="event.stopPropagation();map.setView([' + p.latitude + ',' + p.longitude + '],16)">Go →</button></div>'; $('cards-list').appendChild(card) }); $('results-panel').classList.add('open') }
+        function sr(label, val, cls) { var pct = Math.round(val || 0); return '<div class="score-row"><span class="score-label">' + label + '</span><div class="score-track"><div class="score-fill ' + cls + '" style="width:' + pct + '%"></div></div><span class="score-val">' + pct + '</span></div>' }
+        function closeResults() { $('results-panel').classList.remove('open') }
+
+        function openAuth() { $('auth-modal').classList.add('open') }
+        function closeAuth() { $('auth-modal').classList.remove('open') }
+        function requireLogin() { authRequired = true; openAuth() }
+        function switchAuthTab(tab) { $('tab-login').className = 'am-tab' + (tab === 'login' ? ' on' : ''); $('tab-register').className = 'am-tab' + (tab === 'register' ? ' on' : ''); $('login-form').style.display = tab === 'login' ? 'block' : 'none'; $('register-form').style.display = tab === 'register' ? 'block' : 'none'; $('auth-error').style.display = 'none' }
+        function showAuthError(msg) { var e = $('auth-error'); e.textContent = msg; e.style.display = 'block' }
+        function doLogin() { var email = $('l-email').value.trim(), pw = $('l-pw').value; if (!email || !pw) { showAuthError('Enter email and password'); return } fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email, password: pw }) }).then(function (r) { return r.json() }).then(function (d) { if (d.ok) { currentUser = { id: d.user_id, name: d.name }; updateUserUI(d.name); closeAuth(); authRequired = false; toast('Welcome back, ' + d.name + '! 👋'); loadSavedMarkers() } else showAuthError(d.error || 'Login failed') }) }
+        function doRegister() { var name = $('r-name').value.trim(), email = $('r-email').value.trim(), pw = $('r-pw').value; if (!name || !email || !pw) { showAuthError('All fields required'); return } fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, email: email, password: pw }) }).then(function (r) { return r.json() }).then(function (d) { if (d.ok) { currentUser = { id: d.user_id, name: d.name }; updateUserUI(d.name); closeAuth(); authRequired = false; toast('Account created! Welcome, ' + d.name + ' 🎉') } else showAuthError(d.error || 'Registration failed') }) }
+        function doLogout() { fetch('/api/auth/logout', { method: 'POST' }).then(function () { currentUser = null; $('user-avatar').textContent = '?'; $('user-name-pill').textContent = 'Sign In'; savedMarkers.forEach(function (m) { map.removeLayer(m) }); savedMarkers = []; closeDashboard(); toast('Signed out') }) }
+        function updateUserUI(name) { $('user-avatar').textContent = name[0].toUpperCase(); $('user-name-pill').textContent = name; $('dp-user-label').textContent = name }
+        fetch('/api/auth/me').then(function (r) { return r.json() }).then(function (d) { if (d.logged_in) { currentUser = { id: d.user_id, name: d.name }; updateUserUI(d.name); loadSavedMarkers() } });
+
+        var dpCurrentTab = 'saved';
+        function toggleDashboard() { if (!currentUser) { openAuth(); return } var dp = $('dashboard-panel'); if (dp.classList.contains('open')) closeDashboard(); else { dp.classList.add('open'); loadDpTab(dpCurrentTab) } }
+        function closeDashboard() { $('dashboard-panel').classList.remove('open') }
+        function switchDpTab(btn, tab) { document.querySelectorAll('.dp-tab').forEach(function (b) { b.classList.remove('on') }); btn.classList.add('on'); dpCurrentTab = tab; loadDpTab(tab) }
+        function loadDpTab(tab) { if (tab === 'saved') loadDpSaved(); else if (tab === 'trips') loadDpTrips(); else if (tab === 'community') loadDpCommunity(); else if (tab === 'prefs') loadDpPrefs() }
+        function loadDpSaved() { $('dp-content').innerHTML = '<div style="color:var(--ink3);font-size:13px;padding:8px">Loading...</div>'; fetch('/api/saved').then(function (r) { return r.json() }).then(function (data) { if (!data.length) { $('dp-content').innerHTML = '<div style="text-align:center;padding:40px;color:var(--ink3)"><div style="font-size:48px;margin-bottom:12px">⭐</div>No saved places yet.<br><br>Click ⭐ on any place to save it.</div>'; return } $('dp-content').innerHTML = ''; data.forEach(function (p) { var em = catEmoji(p.category); var spClass = { 'saved': 'sp-saved', 'visited': 'sp-visited', 'wishlist': 'sp-wishlist' }[p.status] || 'sp-saved'; var item = document.createElement('div'); item.className = 'saved-item'; item.innerHTML = '<div class="si-icon">' + em + '</div><div class="si-body"><div class="si-name">' + p.name + '</div><span class="status-pill ' + spClass + '">' + p.status + '</span><div class="si-meta">Comfort ' + (p.comfort_score || '—') + ' · ' + p.category + '</div>' + (p.note ? '<div class="si-note">"' + p.note + '"</div>' : '') + '</div><button class="si-del" onclick="deleteSaved(' + p.id + ',this)" title="Remove">🗑</button>'; item.onclick = function (e) { if (e.target.className === 'si-del' || e.target.closest('.si-del')) return; map.setView([p.latitude, p.longitude], 15); closeDashboard() }; $('dp-content').appendChild(item) }) }) }
+        function deleteSaved(id, btn) { if (!confirm('Remove this saved place?')) return; fetch('/api/saved/' + id, { method: 'DELETE' }).then(function (r) { return r.json() }).then(function (d) { if (d.ok) { btn.closest('.saved-item').remove(); toast('Removed') } }) }
+        function loadDpTrips() { $('dp-content').innerHTML = '<div style="color:var(--ink3);font-size:13px;padding:8px">Loading...</div>'; fetch('/api/trips').then(function (r) { return r.json() }).then(function (data) { if (!data.length) { $('dp-content').innerHTML = '<div style="text-align:center;padding:40px;color:var(--ink3)"><div style="font-size:48px;margin-bottom:12px">🗺</div>No trips yet.<br><br><button class="tm-btn primary" style="margin-top:14px;padding:11px 24px" onclick="closeDashboard();openTripModal()">Plan Your First Trip →</button></div>'; return } $('dp-content').innerHTML = ''; data.forEach(function (t) { var card = document.createElement('div'); card.className = 'trip-card'; card.innerHTML = '<div class="tc-head"><div class="tc-route">' + t.from_place + ' → ' + t.to_place + '</div><div class="tc-meta">' + t.transport + ' · ' + t.created_at.split('T')[0] + '</div></div>'; $('dp-content').appendChild(card) }) }) }
+        function loadDpPrefs() { $('dp-content').innerHTML = '<div style="color:var(--ink3);font-size:13px;padding:8px">Loading...</div>'; fetch('/api/preferences').then(function (r) { return r.json() }).then(function (p) { $('dp-content').innerHTML = '<div class="fm-field"><label class="fm-label">Home City</label><input class="fm-input" id="pref-city" value="' + (p.home_city || '') + '" placeholder="e.g. Chennai"/></div><div class="fm-field"><label class="fm-label">Preferred Transport</label><select class="fm-input" id="pref-transport"><option value="any" ' + (p.transport === 'any' ? 'selected' : '') + '>Any</option><option value="train" ' + (p.transport === 'train' ? 'selected' : '') + '>🚂 Train</option><option value="flight" ' + (p.transport === 'flight' ? 'selected' : '') + '>✈️ Flight</option><option value="bus" ' + (p.transport === 'bus' ? 'selected' : '') + '>🚌 Bus</option><option value="car" ' + (p.transport === 'car' ? 'selected' : '') + '>🚗 Car/Cab</option></select></div><div class="fm-field"><label class="fm-label">Budget</label><select class="fm-input" id="pref-budget"><option value="budget" ' + (p.budget === 'budget' ? 'selected' : '') + '>₹ Budget</option><option value="mid" ' + (p.budget === 'mid' ? 'selected' : '') + '>₹₹ Mid-range</option><option value="premium" ' + (p.budget === 'premium' ? 'selected' : '') + '>₹₹₹ Premium</option></select></div><div class="fm-field"><label class="fm-label">Language</label><select class="fm-input" id="pref-lang"><option value="en" ' + (p.language === 'en' ? 'selected' : '') + '>English</option><option value="hi" ' + (p.language === 'hi' ? 'selected' : '') + '>हिंदी</option><option value="ta" ' + (p.language === 'ta' ? 'selected' : '') + '>தமிழ்</option><option value="te" ' + (p.language === 'te' ? 'selected' : '') + '>తెలుగు</option><option value="kn" ' + (p.language === 'kn' ? 'selected' : '') + '>ಕನ್ನಡ</option><option value="ml" ' + (p.language === 'ml' ? 'selected' : '') + '>മലയാളം</option></select></div><button class="tm-btn primary" style="width:100%" onclick="savePrefs()">Save Preferences</button><button class="tm-btn secondary" style="width:100%;margin-top:10px;color:var(--red);border-color:rgba(239,68,68,.3)" onclick="doLogout()">Sign Out</button>' }) }
+        function savePrefs() { fetch('/api/preferences', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ home_city: $('pref-city').value, transport: $('pref-transport').value, budget: $('pref-budget').value, language: $('pref-lang').value, interests: [] }) }).then(function (r) { return r.json() }).then(function (d) { if (d.ok) toast('Preferences saved ✅') }) }
+        function loadSavedMarkers() { fetch('/api/saved').then(function (r) { return r.json() }).then(function (data) { savedMarkers.forEach(function (m) { map.removeLayer(m) }); savedMarkers = []; data.forEach(function (p) { var m = L.marker([p.latitude, p.longitude], { icon: savedIcon() }).addTo(map).bindPopup('<b>⭐ ' + p.name + '</b><br><small>' + p.status + (p.note ? '<br><i>' + p.note + '</i>' : '') + '</small>'); savedMarkers.push(m) }) }) }
+
+        function openTripModal() { if (!currentUser) { requireLogin(); return } $('trip-modal').classList.add('open'); fetch('/api/preferences').then(function (r) { return r.json() }).then(function (p) { if (p.home_city && !$('trip-from').value) $('trip-from').value = p.home_city; if (p.transport && p.transport !== 'any') { document.querySelectorAll('.t-chip').forEach(function (c) { c.classList.toggle('on', c.dataset.val === p.transport) }); selectedTransport = p.transport } if (p.budget) $('trip-budget').value = p.budget }) }
+        function closeTripModal() { $('trip-modal').classList.remove('open') }
+        function pickTransport(chip) { document.querySelectorAll('.t-chip').forEach(function (c) { c.classList.remove('on') }); chip.classList.add('on'); selectedTransport = chip.dataset.val }
+        function generatePlan() { var from = $('trip-from').value.trim(), to = $('trip-to').value.trim(), days = $('trip-days').value, budget = $('trip-budget').value; if (!from || !to) { toast('Enter both From and To cities'); return } var btn = $('plan-go-btn'); btn.textContent = 'Generating...'; btn.disabled = true; showLoading(true); fetch('/api/trip-plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ from: from, to: to, days: parseInt(days), transport: selectedTransport, budget: budget }) }).then(function (r) { return r.json() }).then(function (plan) { btn.textContent = 'Generate Plan →'; btn.disabled = false; showLoading(false); closeTripModal(); renderTripPlan(plan) }).catch(function () { btn.textContent = 'Generate Plan →'; btn.disabled = false; showLoading(false); toast('Error generating plan.') }) }
+        function renderTripPlan(plan) { currentPlan = plan; $('dashboard-panel').classList.add('open'); document.querySelectorAll('.dp-tab').forEach(function (b, i) { b.classList.toggle('on', i === 1) }); dpCurrentTab = 'trips'; var c = $('dp-content'); c.innerHTML = ''; var offBtn = document.createElement('button'); offBtn.className = 'save-offline-btn'; offBtn.id = 'offline-save-btn'; offBtn.innerHTML = '📥 Save for Offline Access'; offBtn.onclick = function () { saveOffline(plan) }; c.appendChild(offBtn); var hd = document.createElement('div'); hd.style.marginBottom = '16px'; hd.innerHTML = '<div style="font-family:Playfair Display,serif;font-size:20px;margin-bottom:4px">' + plan.from + ' → ' + plan.to + '</div><div style="font-size:12px;color:var(--ink3)">' + plan.days + ' days · ' + (plan.best_time_to_visit || '') + '<button onclick="togglePlanMode()" style="margin-left:10px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);color:var(--blue);border-radius:8px;padding:4px 12px;font-size:11px;cursor:pointer">💬 Ask about this plan</button></div>'; c.appendChild(hd); if (plan.transport_options && plan.transport_options.length) { var ts = document.createElement('div'); ts.innerHTML = '<div style="font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px">🚌 Transport Options</div>'; plan.transport_options.forEach(function (t) { var extra = ''; if (t.train_name) extra += '<div class="to-detail">🚂 ' + t.train_name + '</div>'; if (t.departure_station) extra += '<div class="to-detail">📍 ' + t.departure_station + ' → ' + (t.arrival_station || '') + '</div>'; if (t.departure_time) extra += '<div class="to-detail">⏰ Departs ' + t.departure_time + (t.arrival_time ? ' · Arrives ' + t.arrival_time : '') + '</div>'; if (t.local_note) extra += '<div class="to-detail" style="color:var(--green)">🛺 ' + t.local_note + '</div>'; ts.innerHTML += '<div class="transport-opt ' + (t.recommended ? 'recommended' : '') + '"><span class="to-emoji">' + (t.emoji || '🚌') + '</span><div class="to-info"><div class="to-name">' + t.mode + (t.recommended ? ' <span class="rec-badge">Best</span>' : '') + '</div><div class="to-detail">' + (t.duration || '') + ' · ' + (t.cost_note || '') + '</div><div class="to-detail" style="color:var(--blue)">Book: ' + (t.book_via || '') + '</div>' + extra + '</div><div class="to-cost">₹' + (t.cost_inr || 0).toLocaleString() + '</div></div>' }); c.appendChild(ts) } if (plan.cost_breakdown) { var cb = plan.cost_breakdown; var cs = document.createElement('div'); cs.style.marginBottom = '16px'; cs.innerHTML = '<div style="font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px">💰 Estimated Cost</div><div class="panel-card" style="box-shadow:none"><div class="panel-body" style="padding:12px">' + Object.entries(cb).map(function (e) { return '<div class="cost-row"><span>' + e[0] + '</span><span>₹' + e[1].toLocaleString() + '</span></div>' }).join('') + '<div class="cost-row cost-total"><span>Total</span><span>₹' + (plan.estimated_total_cost_inr || 0).toLocaleString() + '</span></div></div></div>'; c.appendChild(cs) } if (plan.itinerary && plan.itinerary.length) { var it = document.createElement('div'); it.innerHTML = '<div style="font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px">📅 Day-by-Day</div>'; plan.itinerary.forEach(function (day) { it.innerHTML += '<div class="itin-day"><div class="itin-day-title">Day ' + day.day + ': ' + (day.title || '') + '</div><div class="itin-slot"><span>🌅 Morning:</span> ' + (day.morning || '') + '</div><div class="itin-slot"><span>☀️ Afternoon:</span> ' + (day.afternoon || '') + '</div><div class="itin-slot"><span>🌙 Evening:</span> ' + (day.evening || '') + '</div>' + (day.stay ? '<div class="itin-slot"><span>🏨 Stay:</span> ' + day.stay + '</div>' : '') + (day.tips ? '<div class="itin-slot"><span>💡 Tip:</span> ' + day.tips + '</div>' : '') + '</div>' }); c.appendChild(it) } if (plan.personalised_note) { var pn = document.createElement('div'); pn.style.cssText = 'background:rgba(99,102,241,.06);border:1px solid rgba(99,102,241,.15);border-radius:12px;padding:14px;font-size:12px;color:var(--ink2);line-height:1.6;margin-bottom:14px'; pn.innerHTML = '✨ ' + plan.personalised_note; c.appendChild(pn) } if (plan.packing_tips && plan.packing_tips.length) { var pt = document.createElement('div'); pt.innerHTML = '<div style="font-size:11px;font-weight:700;color:var(--ink3);letter-spacing:.8px;text-transform:uppercase;margin-bottom:6px">🎒 Packing Tips</div>' + plan.packing_tips.map(function (t) { return '<div style="font-size:12px;color:var(--ink2);padding:3px 0">• ' + t + '</div>' }).join(''); c.appendChild(pt) } toast('✈️ Trip plan ready!') }
+        function saveOffline(plan) { try { localStorage.setItem('ps_trip_' + (plan.from || 'x') + '_' + (plan.to || 'y'), JSON.stringify({ plan: plan, saved_at: new Date().toISOString() })); var btn = $('offline-save-btn'); if (btn) { btn.innerHTML = '✅ Saved Offline! <span class="offline-badge">OFFLINE</span>'; btn.disabled = true } toast('📥 Trip saved offline!') } catch (e) { toast('Could not save: ' + e.message) } }
+
+        var activeCommunityId = null;
+        function loadDpCommunity() { var dc = $('dp-content'); dc.innerHTML = '<div style="color:var(--ink3);font-size:13px;padding:8px">Loading...</div>'; fetch('/api/communities').then(function (r) { return r.json() }).then(function (list) { dc.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px"><div style="font-size:14px;font-weight:700">👥 Communities</div><button class="comm-btn join" onclick="showCreateCommunity()">+ Create</button></div><div id="comm-create-form" style="display:none;margin-bottom:14px;border:1px solid var(--border);border-radius:var(--r);padding:16px;background:var(--surface2)"><div class="fm-field"><label class="fm-label">Community Name</label><input class="fm-input" id="comm-name" placeholder="e.g. Kerala Trekkers"/></div><div class="fm-field"><label class="fm-label">Description</label><input class="fm-input" id="comm-desc" placeholder="What is this community about?"/></div><div class="fm-field"><label class="fm-label">Category</label><select class="fm-input" id="comm-cat"><option value="trekking">🥾 Trekking</option><option value="beaches">🏖 Beaches</option><option value="heritage">🏛 Heritage</option><option value="food">🍽 Food</option><option value="general">🗺 General</option></select></div><div style="display:flex;gap:8px"><button class="comm-btn join" style="flex:1" onclick="createCommunity()">Create</button><button class="comm-btn" style="flex:1;border:1px solid var(--border);background:none;color:var(--ink2)" onclick="hideCreateCommunity()">Cancel</button></div></div><div id="comm-list"></div>'; var cl = document.getElementById('comm-list'); if (!list.length) { cl.innerHTML = '<div style="text-align:center;padding:24px;color:var(--ink3)"><div style="font-size:48px;margin-bottom:12px">👥</div>No communities yet.</div>'; return } list.forEach(function (comm) { var card = document.createElement('div'); card.className = 'comm-card'; card.innerHTML = '<div class="comm-name">' + comm.name + '</div><div class="comm-desc">' + (comm.desc || comm.description || '') + '</div><div class="comm-meta"><span class="comm-cat">' + comm.category + '</span><span>👥 ' + comm.member_count + ' members</span>' + (comm.creator_name ? '<span>by ' + comm.creator_name + '</span>' : '') + '<button class="comm-btn ' + (comm.is_member ? 'leave' : 'join') + '" onclick="event.stopPropagation();toggleJoin(' + comm.id + ',' + comm.is_member + ',this)">' + (comm.is_member ? 'Leave' : 'Join') + '</button></div>'; card.onclick = function () { openCommunityView(comm) }; cl.appendChild(card) }) }) }
+        function showCreateCommunity() { var f = document.getElementById('comm-create-form'); if (f) f.style.display = 'block' }
+        function hideCreateCommunity() { var f = document.getElementById('comm-create-form'); if (f) f.style.display = 'none' }
+        function createCommunity() { if (!currentUser) { requireLogin(); return } var name = (document.getElementById('comm-name') || {}).value || ''; var desc = (document.getElementById('comm-desc') || {}).value || ''; var cat = (document.getElementById('comm-cat') || {}).value || 'general'; name = name.trim(); if (!name) { toast('Enter a community name'); return } fetch('/api/communities', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name, description: desc, category: cat }) }).then(function (r) { return r.json() }).then(function (d) { if (d.ok) { toast('🎉 Community created!'); loadDpCommunity() } else toast('Error: ' + (d.error || 'Unknown')) }) }
+        function toggleJoin(cid, isMember, btn) { if (!currentUser) { requireLogin(); return } fetch(isMember ? '/api/communities/' + cid + '/leave' : '/api/communities/' + cid + '/join', { method: 'POST' }).then(function (r) { return r.json() }).then(function (d) { if (d.ok) { var nowMember = !isMember; btn.textContent = nowMember ? 'Leave' : 'Join'; btn.className = 'comm-btn ' + (nowMember ? 'leave' : 'join'); btn.onclick = function (e) { e.stopPropagation(); toggleJoin(cid, nowMember, btn) }; toast(nowMember ? 'Joined!' : 'Left community') } }) }
+        function openCommunityView(comm) { activeCommunityId = comm.id; var dc = $('dp-content'); dc.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><button onclick="loadDpCommunity()" style="background:none;border:none;cursor:pointer;font-size:20px;color:var(--ink2)">←</button><div><div style="font-family:Playfair Display,serif;font-size:18px">' + comm.name + '</div><div style="font-size:11px;color:var(--ink3)">👥 ' + comm.member_count + ' members · ' + comm.category + '</div></div></div><div style="margin-bottom:16px"><textarea class="fm-input" id="post-input" rows="2" style="resize:none" placeholder="Share a tip or experience..."></textarea><button class="comm-btn join" style="width:100%;margin-top:8px" onclick="submitPost(' + comm.id + ')">Post</button></div><div id="posts-list"><div style="color:var(--ink3);font-size:13px">Loading posts...</div></div>'; loadPosts(comm.id) }
+        function loadPosts(cid) { fetch('/api/communities/' + cid + '/posts').then(function (r) { return r.json() }).then(function (posts) { var pl = document.getElementById('posts-list'); if (!pl) return; if (!posts.length) { pl.innerHTML = '<div style="text-align:center;padding:24px;color:var(--ink3)">No posts yet. Be the first!</div>'; return } pl.innerHTML = ''; posts.forEach(function (p) { var card = document.createElement('div'); card.className = 'post-card'; card.innerHTML = '<div><span class="post-author">' + p.user_name + '</span><span class="post-time">' + (p.created_at ? p.created_at.slice(0, 16) : '') + '</span></div><div class="post-text">' + p.content + '</div><button class="post-like" onclick="likePost(' + p.id + ',' + cid + ',this)">❤️ ' + (p.likes || 0) + '</button>'; pl.appendChild(card) }) }) }
+        function submitPost(cid) { if (!currentUser) { requireLogin(); return } var inp = document.getElementById('post-input'); var content = inp ? inp.value.trim() : ''; if (!content) { toast('Write something first'); return } fetch('/api/communities/' + cid + '/posts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ content: content }) }).then(function (r) { return r.json() }).then(function (d) { if (d.ok) { inp.value = ''; loadPosts(cid); toast('Posted!') } else toast('Error: ' + (d.error || 'Unknown')) }) }
+        function likePost(pid, cid, btn) { fetch('/api/communities/' + cid + '/posts/' + pid + '/like', { method: 'POST' }).then(function (r) { return r.json() }).then(function (d) { if (d.ok) { var cur = parseInt(btn.textContent.replace('❤️', '').trim()) || 0; btn.textContent = '❤️ ' + (cur + 1) } }) }
+
+        if (navigator.geolocation) { navigator.geolocation.watchPosition(function (pos) { userLat = pos.coords.latitude; userLon = pos.coords.longitude; if (firstLoad) { map.flyTo([userLat, userLon], 13); firstLoad = false; loadPlaces(); loadWeather() } if (!userMarker) { userMarker = L.circleMarker([userLat, userLon], { radius: 10, color: '#6366f1', fillColor: '#6366f1', fillOpacity: .85 }).addTo(map).bindPopup('📍 You are here') } else userMarker.setLatLng([userLat, userLon]) }, function () { toast('Location denied — defaulting to India view') }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 8000 }) } else toast('Geolocation not supported');
+        setTimeout(function () { addBubble("Namaste! 🙏 I'm PathSeeker AI.\n\nSearch a place above, ask me about nearby gems, or plan a trip.\n\nTry: \"temples near me\" or \"hidden waterfalls\"", 'bot') }, 500);
+    </script>
+</body>
+
+</html>
